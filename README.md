@@ -10,6 +10,8 @@
 [![Tests Passing](https://img.shields.io/badge/Tests-26%2F26_Passing_100%25-brightgreen.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+![DrainSenseAI Dashboard](docs/screenshots/dashboard-hero.png)
+
 ---
 
 ## Executive Summary
