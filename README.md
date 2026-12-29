@@ -401,10 +401,10 @@ All 30 tests will execute and pass in approximately 7 seconds.
 
 ## Authors & Academic Project Details
 
-- **Gaurav Gautam** (AP22110010118)
-- **Alok Raj** (AP22110010123)
-- **Ansh Shukla** (AP22110010144)
-- **Aniket Mahto** (AP22110010146)
+- **Gaurav Gautam** (AP24110010133)
+- **Alok Raj** (AP24110010335)
+- **Ansh Shukla** (AP24110010146)
+- **Aniket Mahto** (AP24110010721)
 
 **Project Supervisor:** Dr. Sanjay Kumar  
 **Department:** Department of Computer Science and Engineering  
