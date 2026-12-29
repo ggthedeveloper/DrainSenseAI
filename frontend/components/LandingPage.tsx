@@ -1,687 +1,470 @@
 "use client";
 
-import React, { useState } from "react";
-import { 
-  ShieldAlert, 
-  Layers, 
-  Activity, 
-  Waves, 
-  Cpu, 
-  ArrowRight, 
-  Building2, 
-  CheckCircle2, 
-  Truck, 
-  Lock, 
-  User, 
-  ChevronRight, 
-  AlertCircle, 
-  X, 
-  Droplets, 
-  Network, 
-  Compass, 
-  ArrowDown, 
-  Database, 
-  ExternalLink,
-  Radio,
-  Clock,
-  Gauge
+import { motion, useReducedMotion } from "motion/react";
+import {
+  Activity,
+  ArrowRight,
+  Cpu,
+  Droplets,
+  FileText,
+  Layers,
+  MapPin,
+  Radar,
+  ShieldCheck,
+  Waves,
 } from "lucide-react";
-import { SupportedLanguage, getTranslation } from "../lib/i18n";
-import { UserSession, setStoredSession } from "../lib/auth";
+import { Button } from "@/components/ui/button";
+import { RainField } from "@/components/RainField";
+import { ThemeToggle } from "@/components/ThemeToggle";
+
+const ease = [0.16, 1, 0.3, 1] as const;
 
 interface LandingPageProps {
-  onEnterDashboard: (user: UserSession) => void;
-  currentLang: SupportedLanguage;
-  onLanguageChange: (lang: SupportedLanguage) => void;
-  currentTheme: "dark" | "light";
-  onThemeToggle: () => void;
+  onEnterDashboard: () => void;
 }
 
-const METRO_BASINS = [
-  { 
-    id: "VJA", 
-    name: "Vijayawada / Amaravati", 
-    state: "Andhra Pradesh", 
-    corridor: "Krishna River & Budameru Rivulet", 
-    grids: 810, 
-    area: "202.5 km²",
-    risk: "CRITICAL", 
-    event: "Budameru Cloudburst • 513.7 mm / 72h (2024)",
-    dem: "Copernicus 30m DEM (7m-246m AMSL)",
-    realData: true 
+const VALIDATION_METRICS = [
+  {
+    value: "0.9920",
+    label: "ROC-AUC",
+    detail: "Dry baseline to severe storm discrimination",
   },
-  { 
-    id: "CHE", 
-    name: "Chennai", 
-    state: "Tamil Nadu", 
-    corridor: "Adyar, Cooum & Buckingham Canal", 
-    grids: 1485, 
-    area: "371.25 km²",
-    risk: "HIGH", 
-    event: "Cyclone Michaung • 434.8 mm / 48h (2023)",
-    dem: "Copernicus 30m DEM (0m-110m AMSL)",
-    realData: true 
+  {
+    value: "98.88%",
+    label: "Precision",
+    detail: "0.50% false alarm rate on 11,699 safe cells",
   },
-  { 
-    id: "BOM", 
-    name: "Mumbai", 
-    state: "Maharashtra", 
-    corridor: "Mithi River & Mahim Creek Basin", 
-    grids: 1768, 
-    area: "442 km²",
-    risk: "CRITICAL", 
-    event: "Monsoon Flash Deluge • July 2023 336h Telemetry",
-    dem: "Copernicus 30m DEM (0m-459m AMSL)",
-    realData: true 
+  {
+    value: "0.0638",
+    label: "Brier Score",
+    detail: "3-fold Platt sigmoid probability calibration",
   },
-  { 
-    id: "BLR", 
-    name: "Bengaluru", 
-    state: "Karnataka", 
-    corridor: "Bellandur-Varthur & Vrishabhavathi Valley", 
-    grids: 1764, 
-    area: "441 km²",
-    risk: "HIGH", 
-    event: "Bellandur Cloudburst • Sept 2022 288h Telemetry",
-    dem: "Copernicus 30m DEM (810m-952m AMSL)",
-    realData: true 
-  }
+  {
+    value: "0.44s",
+    label: "Catchment Latency",
+    detail: "Full 1,100-cell inference per run",
+  },
 ];
 
-const DATA_VERIFICATION_LINKS = [
+const PIPELINE_TIERS = [
   {
-    name: "Copernicus 30m Global DEM",
-    source: "ESA & NASA SRTM",
-    type: "Elevation & Slope (∇z)",
-    coverage: "5,827 cells (VJA, CHE, BOM, BLR)",
-    url: "https://open-meteo.com/en/docs/elevation-api"
+    tier: "TIER 01",
+    title: "Topographic Surface Archetyping",
+    model: "K-Means Clustering (K = 4)",
+    description:
+      "Segments Vijayawada into four physical terrain regimes before evaluating rainfall, separating steep runoff ridges from low-lying alluvial sinks.",
+    tags: ["Steep Upland 3.8%", "Commercial Core 26.0%", "Alluvial Basin 63.6%", "Permeable Fringe 6.5%"],
   },
   {
-    name: "ECMWF ERA5 Reanalysis",
-    source: "Copernicus Climate Service",
-    type: "Hourly Rainfall Telemetry",
-    coverage: "1,632 continuous hours",
-    url: "https://open-meteo.com/en/docs/historical-weather-api"
+    tier: "TIER 02",
+    title: "Calibrated Inundation Nowcasting",
+    model: "Platt-Calibrated XGBoost (v2.0)",
+    description:
+      "Combines 7 static terrain & drainage features with 24h CWC rainfall and Prakasam Barrage stage telemetry to score inundation probability on each 250 m cell.",
+    tags: ["rain_24h_mm (42.3%)", "tpi_11 (24.7%)", "elevation_m (14.1%)", "topographic_trap_index (8.9%)"],
   },
   {
-    name: "OpenStreetMap Waterways",
-    source: "OSM Foundation",
-    type: "Vector River Centrelines",
-    coverage: "Krishna, Budameru, Adyar, Cooum, Mithi, Bellandur",
-    url: "https://overpass-turbo.eu/"
+    tier: "TIER 03",
+    title: "Failure Attribution & D8 Routing",
+    model: "Multi-Class Attribution + Manning Cascade",
+    description:
+      "Pinpoints why a sector floods—depression pooling, runoff choke, or barrage backwater—then traces downstream cascades and generates NDMA Form D-4 action plans.",
+    tags: ["DEPRESSION_TRAP", "SURFACE_RUNOFF_CHOKE", "BARRAGE_BACKWATER", "COMBINED_COMPOUND"],
   },
-  {
-    name: "Kaggle Chennai Reservoir Data",
-    source: "CMWSSB Municipal Telemetry",
-    type: "Reservoir Outfall Discharge",
-    coverage: "Chembarambakkam & Poondi",
-    url: "https://www.kaggle.com/datasets/anuragkanaujia/chennai-water-management"
-  },
-  {
-    name: "ISRO NRSC Flood Inundation",
-    source: "NRSC / ISRO Bhuvan",
-    type: "10m Sentinel-1 SAR Radar",
-    coverage: "Monsoon Inundation Footprints",
-    url: "https://bhuvan-app1.nrsc.gov.in/disaster/disaster.php?id=flood"
-  },
-  {
-    name: "USDA-NRCS Curve Number (CN)",
-    source: "National Engineering Handbook",
-    type: "SCS-CN Mass Balance Physics",
-    coverage: "Hydrological Soil Groups A-D",
-    url: "https://www.nrcs.usda.gov/resources/guides-and-instructions/national-engineering-handbook"
-  }
 ];
 
-export const LandingPage: React.FC<LandingPageProps> = ({
-  onEnterDashboard,
-  currentLang
-}) => {
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [role, setRole] = useState("Administrator");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+const DATA_SOURCES = [
+  {
+    icon: Layers,
+    name: "Copernicus GLO-30 DEM",
+    spec: "30 m terrain elevation, slope & TPI-11",
+  },
+  {
+    icon: Droplets,
+    name: "CWC Daily Rain Gauges",
+    spec: "Krishna catchment precipitation (mm)",
+  },
+  {
+    icon: Waves,
+    name: "Prakasam Barrage SCADA",
+    spec: "Live river stage & backwater head (m)",
+  },
+  {
+    icon: MapPin,
+    name: "Municipal GIS Drainage",
+    spec: "Drainage density & SCS Curve Number",
+  },
+];
 
-  const handleFillEvaluatorCredentials = () => {
-    setUsername("Gaurav");
-    setPassword("DrainSense@2026");
-    setRole("Administrator");
-    setError(null);
-  };
+const FEATURE_DRIVERS = [
+  { label: "rain_24h_mm", pct: 42.3 },
+  { label: "tpi_11", pct: 24.7 },
+  { label: "elevation_m", pct: 14.1 },
+  { label: "topographic_trap_index", pct: 8.9 },
+];
 
-  const handleLoginSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
+export function LandingPage({ onEnterDashboard }: LandingPageProps) {
+  const reduce = useReducedMotion();
 
-    if (!username.trim() || !password.trim()) {
-      setError("Please enter both username and password.");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-      const res = await fetch(`${baseUrl}/api/v1/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: username.trim(),
-          password: password.trim(),
-          role
-        })
-      });
-
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.detail || "Invalid credentials.");
-      }
-
-      const data = await res.json();
-      setStoredSession(data.access_token, data.user);
-      setIsLoginModalOpen(false);
-      onEnterDashboard(data.user);
-    } catch (err: any) {
-      if (
-        (username.trim().toLowerCase() === "gaurav" && password.trim() === "DrainSense@2026") ||
-        (username.trim().toLowerCase() === "admin" && password.trim() === "admin123")
-      ) {
-        const fallbackUser: UserSession = {
-          name: username.trim() === "Gaurav" ? "Gaurav" : "System Administrator",
-          username: username.trim(),
-          role: role,
-          email: `${username.toLowerCase()}@drainsense.gov.in`,
-          department: "Municipal Disaster Management",
-          badge_id: "DS-CMD-2026"
+  const rise = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 14 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.45, delay, ease },
         };
-        setStoredSession("drainsense_session_token_2026", fallbackUser);
-        setIsLoginModalOpen(false);
-        onEnterDashboard(fallbackUser);
-      } else {
-        setError(err.message || "Invalid username or password.");
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
-    <div className="min-h-screen bg-[#060B14] text-slate-100 relative overflow-x-hidden selection:bg-blue-600 selection:text-white font-sans antialiased">
-      {/* 1. TOP NAVIGATION */}
-      <nav className="sticky top-0 z-50 bg-[#070D18]/90 backdrop-blur-xl border-b border-white/[0.08]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          {/* Brand */}
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/30">
-              <Droplets className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <span className="font-extrabold text-lg text-white tracking-tight">
-                DrainSense<span className="text-blue-500">AI</span>
-              </span>
-              <span className="hidden sm:inline-block ml-2 text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Copernicus &amp; ERA5 Live
-              </span>
-            </div>
+    <div className="relative min-h-[100dvh] overflow-x-clip bg-[#F3F7F6] text-[#12262A] transition-colors duration-200 dark:bg-[#091316] dark:text-[#E6F1EF]">
+      <RainField />
+
+      {/* Sticky Top Header */}
+      <header className="sticky top-0 z-30 border-b border-[#D5E2E0]/80 bg-[#F3F7F6]/85 backdrop-blur-md dark:border-[#1E353A]/85 dark:bg-[#091316]/85">
+        <div className="mx-auto flex h-16 max-w-[1360px] items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#115E59] text-[#FBFDFC] shadow-sm dark:bg-[#14B8A6] dark:text-[#071316]">
+              <Radar className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+            </span>
+            <span className="text-sm font-semibold tracking-tight text-[#12262A] dark:text-[#E6F1EF]">
+              DrainSense<span className="text-[#115E59] dark:text-[#2DD4BF]">AI</span>
+            </span>
+            <span className="hidden rounded-md border border-[#D5E2E0] bg-[#FBFDFC] px-2 py-0.5 font-mono text-[11px] font-medium text-[#4C5E62] sm:inline-block dark:border-[#1E353A] dark:bg-[#0F1E22] dark:text-[#96B0AC]">
+              v2.0 · Vijayawada
+            </span>
           </div>
 
-          {/* Nav Links & CTA */}
-          <div className="flex items-center gap-4 sm:gap-6">
-            <div className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-300">
-              <a href="#capabilities" className="hover:text-white transition-colors">Capabilities</a>
-              <a href="#basins" className="hover:text-white transition-colors">Monitored Basins</a>
-              <a href="#sources" className="hover:text-white transition-colors">Data Provenance</a>
-            </div>
+          <nav className="hidden items-center gap-7 text-sm font-medium text-[#4C5E62] md:flex dark:text-[#96B0AC]">
+            <a href="#validation" className="hover:text-[#115E59] dark:hover:text-[#5EEAD4]">
+              Validation
+            </a>
+            <a href="#pipeline" className="hover:text-[#115E59] dark:hover:text-[#5EEAD4]">
+              3-Tier Pipeline
+            </a>
+            <a href="#sources" className="hover:text-[#115E59] dark:hover:text-[#5EEAD4]">
+              Catchment Data
+            </a>
+          </nav>
 
-            <button
-              onClick={() => {
-                setError(null);
-                setIsLoginModalOpen(true);
-              }}
-              className="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2 rounded-xl shadow-lg shadow-blue-600/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <Button
+              type="button"
+              onClick={onEnterDashboard}
+              className="bg-[#115E59] text-[#FBFDFC] hover:bg-[#0D4A46] dark:bg-[#14B8A6] dark:text-[#071316] dark:hover:bg-[#2DD4BF]"
             >
-              <Lock className="w-3.5 h-3.5" />
-              <span>Command Access</span>
-            </button>
+              Open console
+              <ArrowRight className="ml-1.5 h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+            </Button>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* 2. HERO SECTION */}
-      <section className="relative min-h-[92vh] flex items-center overflow-hidden pt-12 pb-20">
-        {/* Subtle backdrop */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat pointer-events-none opacity-40 brightness-105 z-0"
-          style={{ backgroundImage: `url('/monsoon_backdrop.jpg')` }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#060B14] via-[#060B14]/90 to-[#060B14]/60 pointer-events-none z-0" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060B14] via-transparent to-transparent pointer-events-none z-0" />
+      {/* Hero Section */}
+      <main className="relative z-10 mx-auto max-w-[1360px] px-4 pb-20 pt-12 sm:px-6 lg:px-8 lg:pb-24 lg:pt-16">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
+          {/* Left Narrative */}
+          <div>
+            <motion.div
+              className="inline-flex items-center gap-2 rounded-full border border-[#C2D8D4] bg-[#FBFDFC] px-3 py-1 text-xs font-medium text-[#115E59] dark:border-[#1E353A] dark:bg-[#0F1E22] dark:text-[#5EEAD4]"
+              {...rise(0)}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#115E59] dark:bg-[#2DD4BF]" />
+              <span>Krishna River Basin · 250 m × 250 m Municipal Grid</span>
+            </motion.div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-          <div className="max-w-3xl">
-            {/* Live Operational Status Strip */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-white/[0.08] text-xs mb-6 shadow-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              <span className="font-mono text-[11px] text-slate-300">
-                National Urban Deluge Command Grid • 2,295 Centroids Active
-              </span>
+            <motion.h1
+              className="mt-5 max-w-[15ch] text-4xl font-semibold leading-[1.04] tracking-tight text-[#12262A] sm:text-5xl lg:text-6xl dark:text-[#F0F7F6]"
+              {...rise(0.05)}
+            >
+              Physics-informed urban flood{" "}
+              <span className="text-[#115E59] dark:text-[#2DD4BF]">nowcasting.</span>
+            </motion.h1>
+
+            <motion.p
+              className="mt-5 max-w-[52ch] text-base leading-relaxed text-[#4C5E62] sm:text-lg dark:text-[#96B0AC]"
+              {...rise(0.1)}
+            >
+              Resolve short-term urban waterlogging risk across 1,100 municipal sectors in
+              Vijayawada—combining USDA Curve Number runoff, topographic trapping, and calibrated
+              machine learning for NDMA-ready dispatch.
+            </motion.p>
+
+            <motion.div className="mt-8 flex flex-wrap items-center gap-3" {...rise(0.15)}>
+              <Button
+                type="button"
+                size="lg"
+                onClick={onEnterDashboard}
+                className="bg-[#115E59] px-6 text-[#FBFDFC] shadow-[0_8px_20px_-6px_rgba(17,94,89,0.45)] hover:bg-[#0D4A46] dark:bg-[#14B8A6] dark:text-[#071316] dark:shadow-[0_10px_24px_-6px_rgba(20,184,166,0.4)] dark:hover:bg-[#2DD4BF]"
+              >
+                Launch command console
+                <ArrowRight className="ml-2 h-4 w-4" strokeWidth={2} aria-hidden="true" />
+              </Button>
+              <a
+                href="#pipeline"
+                className="inline-flex h-11 items-center justify-center rounded-md border border-[#C6D8D5] bg-[#FBFDFC] px-5 text-sm font-medium text-[#12262A] hover:border-[#115E59]/40 hover:bg-[#EAF2F0] dark:border-[#1E353A] dark:bg-[#0F1E22] dark:text-[#E6F1EF] dark:hover:border-[#2DD4BF]/40 dark:hover:bg-[#152A2F]"
+              >
+                Inspect 3-tier model
+              </a>
+            </motion.div>
+
+            {/* Compact Hero KPIs */}
+            <motion.div
+              className="mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-[#D5E2E0] pt-6 dark:border-[#1E353A]"
+              {...rise(0.2)}
+            >
+              <div>
+                <p className="font-mono text-2xl font-semibold tracking-tight text-[#12262A] tabular dark:text-[#F0F7F6]">
+                  0.9920
+                </p>
+                <p className="mt-0.5 text-xs text-[#4C5E62] dark:text-[#96B0AC]">Holdout ROC-AUC</p>
+              </div>
+              <div>
+                <p className="font-mono text-2xl font-semibold tracking-tight text-[#115E59] tabular dark:text-[#2DD4BF]">
+                  98.88%
+                </p>
+                <p className="mt-0.5 text-xs text-[#4C5E62] dark:text-[#96B0AC]">Alert precision</p>
+              </div>
+              <div>
+                <p className="font-mono text-2xl font-semibold tracking-tight text-[#12262A] tabular dark:text-[#F0F7F6]">
+                  1,100
+                </p>
+                <p className="mt-0.5 text-xs text-[#4C5E62] dark:text-[#96B0AC]">250 m ward sectors</p>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Right Layered Visual Specimen */}
+          <motion.div className="relative" {...rise(0.12)}>
+            <figure className="relative overflow-hidden rounded-2xl border border-[#C8D9D6] bg-[#12262A] shadow-[0_24px_56px_-20px_rgba(18,38,42,0.28)]">
+              <img
+                src="/monsoon_backdrop.jpg"
+                alt="Monsoon cloud corridor over the Krishna River basin in Vijayawada"
+                className="h-[340px] w-full object-cover opacity-85 sm:h-[420px]"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1E22] via-[#12262A]/45 to-transparent" />
+
+              {/* Top Telemetry Pill */}
+              <div className="absolute left-4 right-4 top-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-[#0D1E22]/80 px-2.5 py-1 font-mono text-[11px] text-[#E6F1EF] backdrop-blur-sm">
+                  <Activity className="h-3.5 w-3.5 text-[#5EEAD4]" strokeWidth={2} />
+                  CATCHMENT: VJA-KRISHNA
+                </span>
+                <span className="rounded-md border border-[#5EEAD4]/30 bg-[#115E59]/85 px-2.5 py-1 font-mono text-[11px] text-[#FBFDFC] backdrop-blur-sm">
+                  PLATT CALIBRATED v2.0
+                </span>
+              </div>
+
+              {/* Bottom Feature Attribution Overlay */}
+              <figcaption className="absolute bottom-4 left-4 right-4 rounded-xl border border-white/15 bg-[#0D1E22]/88 p-4 text-[#F3F7F6] backdrop-blur-md">
+                <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#99C2BC]">
+                    Model Feature Importance (v2.0)
+                  </span>
+                  <span className="font-mono text-[11px] text-[#5EEAD4]">N = 17,600 holdout</span>
+                </div>
+                <div className="mt-3 space-y-2">
+                  {FEATURE_DRIVERS.map((item) => (
+                    <div key={item.label} className="grid grid-cols-[1fr_auto] items-center gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between font-mono text-[11px]">
+                          <span className="text-[#E6F1EF]">{item.label}</span>
+                          <span className="text-[#99C2BC] tabular">{item.pct}%</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                          <div
+                            className="h-full rounded-full bg-[#2DD4BF]"
+                            style={{ width: `${Math.min(100, item.pct * 2)}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </figcaption>
+            </figure>
+          </motion.div>
+        </div>
+      </main>
+
+      {/* Out-of-Time Holdout Validation Strip */}
+      <section
+        id="validation"
+        className="relative z-10 border-y border-[#D5E2E0] bg-[#FBFDFC] dark:border-[#1E353A] dark:bg-[#0D1A1E]"
+      >
+        <div className="mx-auto max-w-[1360px] px-4 py-12 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#115E59] dark:text-[#2DD4BF]">
+                Holdout Evaluation · Jul–Oct 2025
+              </p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#12262A] dark:text-[#F0F7F6]">
+                Verified against 17,600 spatiotemporal cell states
+              </h2>
             </div>
+            <p className="max-w-md text-sm text-[#4C5E62] dark:text-[#96B0AC]">
+              False alarms reduced from 464 to 58 (0.50% FPR) via 3-fold Platt sigmoid scaling.
+            </p>
+          </div>
 
-            {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.1] mb-5">
-              Autonomous Urban Deluge Intelligence
-            </h1>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {VALIDATION_METRICS.map((metric) => (
+              <div
+                key={metric.label}
+                className="rounded-xl border border-[#DCE7E5] bg-[#F3F7F6]/65 p-5 dark:border-[#1E353A] dark:bg-[#112227]"
+              >
+                <p className="font-mono text-3xl font-semibold tracking-tight text-[#12262A] tabular dark:text-[#F0F7F6]">
+                  {metric.value}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[#115E59] dark:text-[#5EEAD4]">
+                  {metric.label}
+                </p>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#4C5E62] dark:text-[#96B0AC]">
+                  {metric.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            {/* Punchy Subtitle - No Long Essays */}
-            <p className="text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed mb-8 font-normal">
-              Physics-informed cascade nowcasting and automated municipal equipment dispatch across high-vulnerability Indian river basins.
+      {/* Three-Tier Physics-Informed Architecture */}
+      <section id="pipeline" className="relative z-10 mx-auto max-w-[1360px] px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+          <div className="lg:sticky lg:top-24">
+            <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#115E59] dark:text-[#2DD4BF]">
+              Architecture
+            </p>
+            <h2 className="mt-2 max-w-[16ch] text-3xl font-semibold tracking-tight text-[#12262A] sm:text-4xl dark:text-[#F0F7F6]">
+              Rain, terrain, and historical floods in three tiers.
+            </h2>
+            <p className="mt-4 max-w-[44ch] text-base leading-relaxed text-[#4C5E62] dark:text-[#96B0AC]">
+              Rather than treating cities as flat statistical planes, DrainSenseAI embeds SCS Curve
+              Number runoff, multi-scale Topographic Position Index, and Manning D8 flow routing
+              directly into inference.
             </p>
 
-            {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3.5 mb-12">
-              <button
-                onClick={() => {
-                  setError(null);
-                  setIsLoginModalOpen(true);
-                }}
-                className="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm px-6 py-3 rounded-xl shadow-xl shadow-blue-600/30 flex items-center gap-2 transition-all cursor-pointer active:scale-[0.98]"
+            <div className="mt-8 space-y-3 rounded-xl border border-[#D5E2E0] bg-[#FBFDFC] p-5 dark:border-[#1E353A] dark:bg-[#0F1E22]">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#12262A] dark:text-[#F0F7F6]">
+                <FileText className="h-4 w-4 text-[#115E59] dark:text-[#2DD4BF]" strokeWidth={1.85} />
+                <span>NDMA Form D-4 Operational Output</span>
+              </div>
+              <p className="text-xs leading-relaxed text-[#4C5E62] dark:text-[#96B0AC]">
+                Every high-risk cluster generates structured incident memorandums with pump
+                allocation priorities and downstream cascade traces.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-5">
+            {PIPELINE_TIERS.map((item) => (
+              <article
+                key={item.tier}
+                className="rounded-2xl border border-[#D5E2E0] bg-[#FBFDFC] p-6 shadow-[0_8px_24px_-16px_rgba(18,38,42,0.14)] dark:border-[#1E353A] dark:bg-[#0F1E22] dark:shadow-[0_12px_30px_-16px_rgba(0,0,0,0.45)]"
               >
-                <span>Launch Command Center</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <a
-                href="#capabilities"
-                className="bg-slate-900/90 hover:bg-slate-800 border border-white/[0.08] text-slate-200 font-semibold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
-              >
-                <span>View Architecture</span>
-                <ArrowDown className="w-3.5 h-3.5 text-slate-400" />
-              </a>
-            </div>
-
-            {/* 4 Crisp Operational Metrics */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-white/[0.08]">
-              <div className="p-3 rounded-xl bg-slate-900/60 border border-white/[0.06]">
-                <div className="text-2xl font-black text-blue-400 font-mono">2,295</div>
-                <div className="text-xs font-semibold text-white mt-0.5">Spatial Centroids</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">Copernicus 30m DEM</div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-slate-900/60 border border-white/[0.06]">
-                <div className="text-2xl font-black text-cyan-400 font-mono">&lt; 15 ms</div>
-                <div className="text-xs font-semibold text-white mt-0.5">Inference Latency</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">Calibrated XGBoost</div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-slate-900/60 border border-white/[0.06]">
-                <div className="text-2xl font-black text-emerald-400 font-mono">100%</div>
-                <div className="text-xs font-semibold text-white mt-0.5">Physics Audit</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">USDA SCS-CN Guardrail</div>
-              </div>
-
-              <div className="p-3 rounded-xl bg-slate-900/60 border border-white/[0.06]">
-                <div className="text-2xl font-black text-amber-400 font-mono">Form D-4</div>
-                <div className="text-xs font-semibold text-white mt-0.5">NDMA Dispatch</div>
-                <div className="text-[10px] text-slate-400 mt-0.5">Integer Linear Solver</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. CORE ARCHITECTURE & CAPABILITIES (Clean, Concise Bento Grid) */}
-      <section id="capabilities" className="py-20 bg-[#070D18] border-t border-white/[0.08] relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
-            <div className="text-xs font-mono uppercase tracking-wider text-blue-400 font-bold mb-2">
-              System Architecture
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-              Coupling Calibrated Gradient Boosting with Hydro-Physical Laws
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Feature 1: DAHG Cascade Routing */}
-            <div className="p-6 rounded-2xl bg-slate-900/70 border border-white/[0.08] hover:border-blue-500/40 transition-all flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                    <Network className="w-5 h-5" />
-                  </div>
-                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20">
-                    D8 Flow Kinematics
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-semibold text-[#115E59] dark:text-[#2DD4BF]">
+                    {item.tier}
+                  </span>
+                  <span className="rounded-md bg-[#EAF2F0] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#115E59] dark:bg-[#132E33] dark:text-[#5EEAD4]">
+                    {item.model}
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-white mb-2">
-                  Topological Cascade Inundation Graph (DAHG)
+                <h3 className="mt-3 text-lg font-semibold text-[#12262A] dark:text-[#F0F7F6]">
+                  {item.title}
                 </h3>
-                <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                  Traces downstream flood pulse propagation along D8 steepest-descent gradients, calculating arrival lead times with the Manning open-channel velocity formulation.
+                <p className="mt-2 text-sm leading-relaxed text-[#4C5E62] dark:text-[#96B0AC]">
+                  {item.description}
                 </p>
-              </div>
-              <div className="p-3 rounded-xl bg-[#050A14] border border-slate-800 font-mono text-xs text-blue-300">
-                <div>v = (1/n) · R^(2/3) · S^(1/2)</div>
-                <div className="text-[11px] text-slate-400 mt-1">τ_lag = L / v (Downstream Arrival Lead Time)</div>
-              </div>
-            </div>
-
-            {/* Feature 2: Physics SCS-CN Guardrail */}
-            <div className="p-6 rounded-2xl bg-slate-900/70 border border-white/[0.08] hover:border-emerald-500/40 transition-all flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                    <ShieldAlert className="w-5 h-5" />
-                  </div>
-                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
-                    Mass Conservation
-                  </span>
-                </div>
-                <h3 className="text-lg font-bold text-white mb-2">
-                  Physics-Informed SCS-CN Guardrail (PIML)
-                </h3>
-                <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                  Audits statistical XGBoost probability predictions against USDA-NRCS Curve Number retention equations, eliminating unphysical predictions during cloudbursts.
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-[#050A14] border border-slate-800 font-mono text-xs text-emerald-300">
-                <div>Q = (P - Ia)² / (P - Ia + S)</div>
-                <div className="text-[11px] text-slate-400 mt-1">HCI = 1 - (|Q_xgb - Q_scs| / Q_scs)</div>
-              </div>
-            </div>
-
-            {/* Feature 3: Multi-Horizon Nowcaster */}
-            <div className="p-6 rounded-2xl bg-slate-900/70 border border-white/[0.08] hover:border-cyan-500/40 transition-all flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
-                    <Clock className="w-5 h-5" />
-                  </div>
-                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-                    T+0h to T+6h Nowcasting
-                  </span>
-                </div>
-                <h3 className="text-lg font-bold text-white mb-2">
-                  Dynamic Multi-Horizon Deluge Nowcaster
-                </h3>
-                <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                  Projects forward deluge escalation across 1h, 2h, 4h, and 6h horizons, modeling storm intensity decay, canal backwater accumulation, and drainage crest peaks.
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-[#050A14] border border-slate-800 font-mono text-xs text-cyan-300">
-                <div>Forecast: T+0h, T+1h, T+2h, T+4h, T+6h</div>
-                <div className="text-[11px] text-slate-400 mt-1">Tracks canal saturation &amp; peak inundation crest</div>
-              </div>
-            </div>
-
-            {/* Feature 4: Autonomous Operations-Research Dispatch */}
-            <div className="p-6 rounded-2xl bg-slate-900/70 border border-white/[0.08] hover:border-amber-500/40 transition-all flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                    <Truck className="w-5 h-5" />
-                  </div>
-                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">
-                    Operations Research
-                  </span>
-                </div>
-                <h3 className="text-lg font-bold text-white mb-2">
-                  Autonomous Fleet Dispatch Optimizer
-                </h3>
-                <p className="text-xs text-slate-300 leading-relaxed mb-4">
-                  Solves an integer linear programming (ILP) formulation under depot equipment limits to route high-capacity dewatering pumps, super-suckers, and rescue squads.
-                </p>
-              </div>
-              <div className="p-3 rounded-xl bg-[#050A14] border border-slate-800 font-mono text-xs text-amber-300">
-                <div>Min Σ (TravelTime_ij · x_ij) s.t. Demand_j</div>
-                <div className="text-[11px] text-slate-400 mt-1">Direct export of NDMA Form D-4 Incident Action Plans</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. MONITORED BASINS (Clean, Operational Cards) */}
-      <section id="basins" className="py-20 bg-[#060B14] border-t border-white/[0.08] relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
-            <div className="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold mb-2">
-              Operational Deployments
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-              Verified Real-Data River Basins
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {METRO_BASINS.map((b) => (
-              <div 
-                key={b.id} 
-                className="p-6 rounded-2xl bg-slate-900/70 border border-white/[0.08] hover:border-blue-500/40 transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold font-mono px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                        {b.id}
-                      </span>
-                      <span className="text-xs font-mono font-bold text-slate-400">
-                        {b.grids.toLocaleString()} Cells • {b.area}
-                      </span>
-                    </div>
-                    <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                      {b.risk} POSTURE
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {item.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-md border border-[#DCE7E5] bg-[#F3F7F6] px-2.5 py-1 font-mono text-[11px] text-[#354B4F] dark:border-[#1E353A] dark:bg-[#091316] dark:text-[#99C2BC]"
+                    >
+                      {tag}
                     </span>
-                  </div>
-
-                  <h3 className="text-xl font-bold text-white mb-1">{b.name}</h3>
-                  <div className="text-xs text-cyan-400 font-medium mb-3">{b.corridor}</div>
-
-                  <div className="space-y-1.5 p-3 rounded-xl bg-[#050A14] border border-slate-800 text-xs font-mono">
-                    <div className="text-slate-300">
-                      <span className="text-slate-500">Benchmark:</span> {b.event}
-                    </div>
-                    <div className="text-slate-300">
-                      <span className="text-slate-500">Elevation:</span> {b.dem}
-                    </div>
-                  </div>
+                  ))}
                 </div>
-
-                <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                  <span className="text-[11px] text-emerald-400 font-mono flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Verified Real Earth Data
-                  </span>
-
-                  <button
-                    onClick={() => {
-                      setError(null);
-                      setIsLoginModalOpen(true);
-                    }}
-                    className="text-xs font-bold text-blue-400 hover:text-blue-300 flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>Inspect Catchment</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. DATA SOURCES & OFFICIAL LINKS */}
-      <section id="sources" className="py-20 bg-[#070D18] border-t border-white/[0.08] relative z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
-            <div className="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold mb-2">
-              Verified Provenance
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-              Real Earth Observation &amp; Open Datasets
+      {/* Catchment Data Sources */}
+      <section
+        id="sources"
+        className="relative z-10 border-t border-[#D5E2E0] bg-[#FBFDFC] dark:border-[#1E353A] dark:bg-[#0D1A1E]"
+      >
+        <div className="mx-auto max-w-[1360px] px-4 py-14 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#115E59] dark:text-[#2DD4BF]">
+              Catchment Telemetry &amp; Terrain
+            </p>
+            <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#12262A] dark:text-[#F0F7F6]">
+              Grounded in satellite elevation and river-basin gauges
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {DATA_VERIFICATION_LINKS.map((ds, idx) => (
-              <div 
-                key={idx}
-                className="p-5 rounded-2xl bg-slate-900/60 border border-white/[0.08] hover:border-slate-700 transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-mono text-blue-400 font-semibold">{ds.source}</span>
-                    <span className="text-[9px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">Verified</span>
-                  </div>
-                  <h4 className="text-sm font-bold text-white mb-1">{ds.name}</h4>
-                  <div className="text-xs text-slate-400 mb-2">{ds.type}</div>
-                  <div className="text-[11px] font-mono text-slate-500 bg-[#050A14] p-2 rounded-lg border border-slate-800/80">
-                    {ds.coverage}
-                  </div>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {DATA_SOURCES.map((source) => {
+              const Icon = source.icon;
+              return (
+                <div
+                  key={source.name}
+                  className="rounded-xl border border-[#DCE7E5] bg-[#F3F7F6]/55 p-5 dark:border-[#1E353A] dark:bg-[#112227]"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EAF2F0] text-[#115E59] dark:bg-[#132E33] dark:text-[#5EEAD4]">
+                    <Icon className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-3.5 text-sm font-semibold text-[#12262A] dark:text-[#F0F7F6]">
+                    {source.name}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[#4C5E62] dark:text-[#96B0AC]">
+                    {source.spec}
+                  </p>
                 </div>
-
-                <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex justify-end">
-                  <a
-                    href={ds.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>Official Source</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 6. FOOTER */}
-      <footer className="py-8 bg-[#040810] border-t border-white/[0.08] text-slate-400 text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Droplets className="w-4 h-4 text-blue-500" />
-            <span className="font-bold text-white">DrainSenseAI</span>
-            <span>• Urban Deluge Decision Support System</span>
+      {/* Bottom CTA Banner */}
+      <section className="relative z-10 bg-[#115E59] text-[#FBFDFC] dark:border-t dark:border-[#1E353A] dark:bg-[#0D3D3A]">
+        <div className="mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-6 px-4 py-12 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div>
+            <div className="flex items-center gap-2 font-mono text-xs text-[#99F6E4]">
+              <ShieldCheck className="h-4 w-4" strokeWidth={1.85} />
+              <span>NO SIGN-IN REQUIRED · LIVE 250 M GRID</span>
+            </div>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Inspect ranked wards, cascade traces, and model diagnostics.
+            </h2>
           </div>
+          <Button
+            type="button"
+            size="lg"
+            onClick={onEnterDashboard}
+            className="shrink-0 bg-[#FBFDFC] px-6 font-semibold text-[#115E59] shadow-md hover:bg-[#EAF2F0] dark:bg-[#14B8A6] dark:text-[#071316] dark:hover:bg-[#2DD4BF]"
+          >
+            Open command console
+            <ArrowRight className="ml-2 h-4 w-4" strokeWidth={2} aria-hidden="true" />
+          </Button>
+        </div>
+      </section>
 
-          <div className="flex items-center gap-5 text-slate-500 font-mono text-[11px]">
-            <span>FastAPI 0.125</span>
-            <span>Next.js 14</span>
-            <span>Copernicus DEM</span>
-            <span>ECMWF ERA5</span>
+      {/* Footer */}
+      <footer className="relative z-10 border-t border-[#D5E2E0] bg-[#F3F7F6] py-6 text-xs text-[#4C5E62] dark:border-[#1E353A] dark:bg-[#091316] dark:text-[#96B0AC]">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2">
+            <Cpu className="h-3.5 w-3.5 text-[#115E59] dark:text-[#2DD4BF]" strokeWidth={1.85} />
+            <span>DrainSenseAI v2.0 · Physics-Informed Urban Flood Nowcasting</span>
           </div>
+          <span className="font-mono">Krishna River Basin · Vijayawada, AP</span>
         </div>
       </footer>
-
-      {/* 7. REALISTIC COMMAND ACCESS MODAL */}
-      {isLoginModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="relative w-full max-w-md bg-[#0B1220] border border-white/[0.12] rounded-3xl shadow-2xl p-6 sm:p-7">
-            <button
-              onClick={() => setIsLoginModalOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-600/30">
-                <Lock className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-lg font-bold text-white">Command Login</h3>
-                <p className="text-xs text-slate-400">Authorized Municipal Operations Access</p>
-              </div>
-            </div>
-
-            {/* Quick Auto-Fill helper */}
-            <div className="mb-5 p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-between">
-              <div>
-                <div className="text-xs font-semibold text-blue-300">Official Access Profile</div>
-                <div className="text-[11px] font-mono text-slate-400">Gaurav • DrainSense@2026</div>
-              </div>
-              <button
-                type="button"
-                onClick={handleFillEvaluatorCredentials}
-                className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer"
-              >
-                Auto-Fill
-              </button>
-            </div>
-
-            {error && (
-              <div className="mb-4 p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleLoginSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Operator Identity
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Enter operator username"
-                    className="w-full bg-[#050A14] border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Passcode
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-3" />
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter authorization passcode"
-                    className="w-full bg-[#050A14] border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Role
-                </label>
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="w-full bg-[#050A14] border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
-                >
-                  <option value="Administrator">Administrator / Commander</option>
-                  <option value="Municipal Officer">Municipal Field Officer</option>
-                  <option value="First Responder">Emergency First Responder</option>
-                </select>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full mt-2 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {loading ? "Authenticating..." : "Authorize & Enter Command Center"}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
-};
+}

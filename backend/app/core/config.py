@@ -3,7 +3,19 @@ Configuration management for DrainSense India backend.
 """
 
 import os
+from pathlib import Path
 from typing import List
+
+# backend/app/core/config.py -> repository root
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def _resolve(env_key: str, default_rel: str) -> str:
+    raw = os.getenv(env_key, default_rel)
+    path = Path(raw)
+    if not path.is_absolute():
+        path = REPO_ROOT / path
+    return str(path)
 
 class Settings:
     PROJECT_NAME: str = "DrainSense India API"
@@ -24,12 +36,19 @@ class Settings:
     cors_str: str = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000")
     CORS_ORIGINS: List[str] = [origin.strip() for origin in cors_str.split(",") if origin.strip()]
     
-    # Paths
-    MODEL_PATH: str = os.getenv("MODEL_PATH", "models/drainsense_xgb_v1.joblib")
-    MODEL_METADATA_PATH: str = os.getenv("MODEL_METADATA_PATH", "models/drainsense_xgb_v1_metadata.json")
-    GRID_FEATURES_PATH: str = os.getenv("GRID_FEATURES_PATH", "data/processed/vijayawada_grid_features.csv")
-    GRID_GEOJSON_PATH: str = os.getenv("GRID_GEOJSON_PATH", "data/processed/vijayawada_grid_500m.json")
-    HISTORICAL_EVENTS_PATH: str = os.getenv("HISTORICAL_EVENTS_PATH", "data/processed/historical_flood_events.json")
-    EVALUATION_REPORT_PATH: str = os.getenv("EVALUATION_REPORT_PATH", "data/processed/evaluation_report.json")
+    # Paths (DrainSenseAI 2.0 models trained 2026-11-11)
+    MODEL_PATH: str = _resolve("MODEL_PATH", "models/drainsense_v2_xgb_calibrated.joblib")
+    MODEL_METADATA_PATH: str = _resolve("MODEL_METADATA_PATH", "models/drainsense_v2_metadata.json")
+    SCALER_PATH: str = _resolve("SCALER_PATH", "models/production_scaler.joblib")
+    ATTRIBUTION_MODEL_PATH: str = _resolve("ATTRIBUTION_MODEL_PATH", "models/drainsense_v2_multiclass_attribution.joblib")
+    ATTRIBUTION_ENCODER_PATH: str = _resolve("ATTRIBUTION_ENCODER_PATH", "models/multiclass_label_encoder.joblib")
+    ARCHETYPE_MODEL_PATH: str = _resolve("ARCHETYPE_MODEL_PATH", "models/kmeans_surface_archetypes.joblib")
+    GRID_FEATURES_PATH: str = _resolve("GRID_FEATURES_PATH", "data/processed/vijayawada_grid_with_archetypes.csv")
+    GRID_GEOJSON_PATH: str = _resolve("GRID_GEOJSON_PATH", "data/processed/vijayawada_grid_250m.geojson")
+    HISTORICAL_EVENTS_PATH: str = _resolve("HISTORICAL_EVENTS_PATH", "data/processed/historical_flood_events.json")
+    EVALUATION_REPORT_PATH: str = _resolve("EVALUATION_REPORT_PATH", "reports/model_training_evaluation_results.json")
+    EVENT_TELEMETRY_PATH: str = _resolve("EVENT_TELEMETRY_PATH", "data/processed/vijayawada_event_telemetry.csv")
+    DAILY_RAINFALL_PATH: str = _resolve("DAILY_RAINFALL_PATH", "data/cwc_daily_rainfall_krishna_vja.csv")
+    STAGE_TELEMETRY_PATH: str = _resolve("STAGE_TELEMETRY_PATH", "data/cwc_krishna_river_telemetry_vja.csv")
 
 settings = Settings()
