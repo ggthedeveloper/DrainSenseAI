@@ -8,9 +8,9 @@ Unlike pure statistical models that treat cities as flat planes, DrainSenseAI em
 
 ## Interface & Screenshots
 
-Both the landing page and command console support **Light & Dark Mode** (`Estuary Daylight` and `Abyssal Dark` palettes).
+Both the landing page and command console share the **Limestone & Deep Estuary Slate** design system (`Light` and `Dark` mode via `next-themes`), featuring real Vijayawada catchment photography (`Prakasam Barrage`) and verified `v2.0` holdout metrics.
 
-![DrainSenseAI Landing Page (Dark Mode)](docs/screenshots/landing-dark.png)
+![DrainSenseAI Editorial Landing Page](docs/screenshots/landing-light.png)
 
 ![DrainSenseAI Command Console](docs/screenshots/dashboard-hero.png)
 

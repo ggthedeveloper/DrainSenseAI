@@ -30,7 +30,7 @@ export function Navbar({ selectedCity, onSelectCity, healthStatus, onToggleMobil
   const online = healthStatus?.status === "HEALTHY";
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#D5E2E0] bg-[#FBFDFC]/95 px-4 backdrop-blur sm:px-6 dark:border-[#1E353A] dark:bg-[#091316]/95">
+    <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-[#DFDAD0] bg-[#FCFBF8]/95 px-4 backdrop-blur sm:px-6 dark:border-[#272E33] dark:bg-[#101416]/95">
       <div className="flex items-center gap-2">
         {onToggleMobileMenu && (
           <Button type="button" variant="ghost" size="icon" className="lg:hidden" onClick={onToggleMobileMenu} aria-label="Open menu">
@@ -53,8 +53,10 @@ export function Navbar({ selectedCity, onSelectCity, healthStatus, onToggleMobil
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <div className="flex items-center gap-3 text-xs text-[#4C5E62] dark:text-[#96B0AC]">
-        <span className={online ? "text-[#067647] dark:text-[#5EEAD4]" : "text-[#B42318] dark:text-[#FCA5A5]"}>{online ? "API up" : "API down"}</span>
+      <div className="flex items-center gap-3 text-xs text-[#565E63] dark:text-[#9BA3A8]">
+        <span className={online ? "text-[#134E5E] dark:text-[#4FA3B5]" : "text-[#B45309] dark:text-[#D97706]"}>
+          {online ? "API up" : "API offline"}
+        </span>
         <ThemeToggle />
       </div>
     </header>

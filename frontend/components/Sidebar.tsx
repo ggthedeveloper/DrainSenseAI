@@ -67,13 +67,17 @@ export function Sidebar({
       )}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#D5E2E0] bg-[#FBFDFC] transition-[width,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          "fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#DFDAD0] bg-[#FCFBF8] transition-[width,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] dark:border-[#272E33] dark:bg-[#171C1F]",
           isMobileOpen ? "w-72 translate-x-0" : "-translate-x-full lg:translate-x-0",
           !isMobileOpen && (isCollapsed ? "lg:w-[4.5rem]" : "lg:w-64")
         )}
       >
-        <div className="flex h-14 items-center justify-between border-b border-[#D5E2E0] px-3">
-          {showLabels && <span className="px-2 text-sm font-semibold tracking-tight">DrainSense</span>}
+        <div className="flex h-14 items-center justify-between border-b border-[#DFDAD0] px-3 dark:border-[#272E33]">
+          {showLabels && (
+            <span className="px-2 text-sm font-semibold tracking-tight text-[#181C1E] dark:text-[#F0EDE6]">
+              DrainSenseAI
+            </span>
+          )}
           <Button
             type="button"
             variant="ghost"
@@ -109,8 +113,10 @@ export function Sidebar({
                   setIsMobileOpen(false);
                 }}
                 className={cn(
-                  "flex h-10 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium",
-                  active ? "bg-[#115E59] text-[#FBFDFC]" : "text-[#4C5E62] hover:bg-[#E6F3F1] hover:text-[#12262A]"
+                  "flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium",
+                  active
+                    ? "bg-[#134E5E] text-[#FCFBF8] dark:bg-[#4FA3B5] dark:text-[#101416]"
+                    : "text-[#565E63] hover:bg-[#EDE9E0] hover:text-[#181C1E] dark:text-[#9BA3A8] dark:hover:bg-[#20272B] dark:hover:text-[#F0EDE6]"
                 )}
                 title={showLabels ? undefined : item.label}
               >

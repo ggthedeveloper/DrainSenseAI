@@ -75,18 +75,18 @@ export const ModelAnalytics: React.FC = () => {
       <div className="bg-slate-900/60 p-6 rounded-2xl border border-slate-800 backdrop-blur">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-purple-400 uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#134E5E] dark:text-[#4FA3B5] uppercase tracking-wider mb-1">
               <Cpu className="w-4 h-4" />
               Machine Learning Model Validation
             </div>
             <h2 className="text-xl font-bold text-slate-100">Model Evaluation & Explainability Governance</h2>
             <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-              Metrics and feature-gain weights come from the 11 Nov 2026 training report.
+              Metrics and feature-gain weights come from the 11 Nov 2026 training report (17,600 holdout cell states).
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs px-2.5 py-1 rounded bg-purple-500/10 border border-purple-500/30 text-purple-300 font-medium font-mono">
+            <span className="text-xs px-2.5 py-1 rounded bg-[#134E5E]/10 border border-[#134E5E]/30 text-[#134E5E] dark:bg-[#4FA3B5]/10 dark:border-[#4FA3B5]/30 dark:text-[#4FA3B5] font-medium font-mono">
               {report?.training_timestamp ? `Calibrated model ${report.training_timestamp}` : "Calibrated model"}
             </span>
           </div>

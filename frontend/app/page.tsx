@@ -188,7 +188,7 @@ export default function DashboardPage() {
   const dashboard = activeTab === "dashboard" || activeTab === "map";
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-[#F3F7F6] text-[#12262A]">
+    <div className="flex h-dvh overflow-hidden bg-[#F6F4EF] text-[#181C1E] dark:bg-[#101416] dark:text-[#F0EDE6]">
       <RainField />
       <Sidebar
         activeTab={activeTab}
@@ -226,7 +226,7 @@ export default function DashboardPage() {
           >
             {dashboard && (
               <div className="grid h-full min-h-0 grid-cols-1 gap-4 lg:grid-cols-12">
-                <div className="min-h-[50dvh] overflow-hidden rounded-xl border border-[#D5E2E0] bg-[#FBFDFC] lg:col-span-8 lg:min-h-0">
+                <div className="min-h-[50dvh] overflow-hidden rounded-xl border border-[#DFDAD0] bg-[#FCFBF8] lg:col-span-8 lg:min-h-0 dark:border-[#272E33] dark:bg-[#171C1F]">
                   {mapLoading && <Skeleton className="h-full min-h-[50dvh] w-full rounded-none" />}
                   {!mapLoading && mapError && (
                     <div className="flex h-full min-h-[50dvh] items-center justify-center p-8 text-center">
@@ -314,6 +314,12 @@ export default function DashboardPage() {
             )}
           </motion.div>
         </main>
+        <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-[#DFDAD0] bg-[#FCFBF8] px-4 py-2 text-[11px] text-[#565E63] sm:px-5 dark:border-[#272E33] dark:bg-[#171C1F] dark:text-[#9BA3A8]">
+          <span>
+            Built by <strong className="font-medium text-[#181C1E] dark:text-[#F0EDE6]">Gaurav Gautam</strong> &middot; DrainSenseAI v2.0
+          </span>
+          <span className="font-mono">250 m Vijayawada Grid &middot; 0.9920 ROC-AUC</span>
+        </footer>
       </div>
 
       {compactLayout && (

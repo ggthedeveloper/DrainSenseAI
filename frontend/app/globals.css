@@ -35,25 +35,25 @@
   }
 
   .dark {
-    --background: 194 42% 6%;
-    --foreground: 170 30% 92%;
-    --card: 193 39% 10%;
-    --card-foreground: 170 30% 92%;
-    --popover: 193 39% 10%;
-    --popover-foreground: 170 30% 92%;
-    --primary: 173 67% 45%;
-    --primary-foreground: 194 42% 7%;
-    --secondary: 192 31% 14%;
-    --secondary-foreground: 170 30% 90%;
-    --muted: 192 28% 14%;
-    --muted-foreground: 172 16% 64%;
-    --accent: 192 31% 15%;
-    --accent-foreground: 170 30% 92%;
+    --background: 200 14% 7%;
+    --foreground: 42 24% 92%;
+    --card: 203 14% 11%;
+    --card-foreground: 42 24% 92%;
+    --popover: 203 14% 11%;
+    --popover-foreground: 42 24% 92%;
+    --primary: 190 40% 51%;
+    --primary-foreground: 200 14% 7%;
+    --secondary: 203 12% 15%;
+    --secondary-foreground: 42 20% 88%;
+    --muted: 203 12% 15%;
+    --muted-foreground: 203 8% 64%;
+    --accent: 203 12% 16%;
+    --accent-foreground: 42 24% 92%;
     --destructive: 4 72% 48%;
     --destructive-foreground: 0 0% 98%;
-    --border: 191 32% 17%;
-    --input: 191 32% 17%;
-    --ring: 173 67% 45%;
+    --border: 204 12% 18%;
+    --input: 204 12% 18%;
+    --ring: 190 40% 51%;
   }
 
   * {
@@ -70,15 +70,15 @@
   }
 
   body {
-    background: #f3f7f6;
-    color: #12262a;
+    background: #f6f4ef;
+    color: #181c1e;
     font-family: var(--font-sans);
     min-height: 100dvh;
   }
 
   html.dark body {
-    background: #091316;
-    color: #e6f1ef;
+    background: #101416;
+    color: #f0ede6;
   }
 
   button,
@@ -96,6 +96,10 @@
 }
 
 @layer utilities {
+  .font-display {
+    font-family: var(--font-serif), Georgia, serif;
+  }
+
   .font-mono,
   .tabular {
     font-family: var(--font-mono);
@@ -103,7 +107,7 @@
   }
 }
 
-/* Existing screens still use dark slate utilities. Map them onto Estuary daylight in light mode. */
+/* Map legacy dark-slate utilities onto Limestone Daylight (light) and Basalt (dark). */
 html:not(.dark) .bg-slate-950,
 html:not(.dark) .bg-slate-900,
 html:not(.dark) .bg-slate-900\/95,
@@ -123,19 +127,53 @@ html:not(.dark) .bg-\[\#090d16\],
 html:not(.dark) .bg-\[\#050A14\],
 html:not(.dark) .bg-\[\#0B1220\],
 html:not(.dark) .bg-\[\#0B1220\]\/90 {
-  background-color: #fbfdfc !important;
-  color: #12262a;
+  background-color: #fcfbf8 !important;
+  color: #181c1e;
+}
+
+html.dark .bg-slate-950,
+html.dark .bg-slate-900,
+html.dark .bg-slate-900\/95,
+html.dark .bg-slate-900\/90,
+html.dark .bg-slate-900\/80,
+html.dark .bg-slate-900\/70,
+html.dark .bg-slate-900\/60,
+html.dark .bg-slate-900\/50,
+html.dark .bg-slate-950\/90,
+html.dark .bg-slate-950\/80,
+html.dark .bg-slate-950\/70,
+html.dark .bg-slate-950\/60,
+html.dark .bg-\[\#070E1B\],
+html.dark .bg-\[\#070d18\],
+html.dark .bg-\[\#070b14\],
+html.dark .bg-\[\#090d16\],
+html.dark .bg-\[\#050A14\],
+html.dark .bg-\[\#0B1220\],
+html.dark .bg-\[\#0B1220\]\/90 {
+  background-color: #171c1f !important;
+  color: #f0ede6;
 }
 
 html:not(.dark) .text-slate-100,
 html:not(.dark) .text-slate-200,
 html:not(.dark) .text-slate-300 {
-  color: #12262a !important;
+  color: #181c1e !important;
+}
+
+html.dark .text-slate-100,
+html.dark .text-slate-200,
+html.dark .text-slate-300 {
+  color: #f0ede6 !important;
 }
 
 html:not(.dark) .text-slate-400,
 html:not(.dark) .text-slate-500 {
-  color: #4c5e62 !important;
+  color: #565e63 !important;
+}
+
+html.dark .text-slate-400,
+html.dark .text-slate-500 {
+  color: #9ba3a8 !important;
 }
 
 html:not(.dark) .border-slate-800,
@@ -143,22 +181,30 @@ html:not(.dark) .border-slate-800\/80,
 html:not(.dark) .border-slate-700,
 html:not(.dark) .border-white\/10,
 html:not(.dark) .border-white\/\[0\.08\] {
-  border-color: #d5e2e0 !important;
+  border-color: #dfdad0 !important;
+}
+
+html.dark .border-slate-800,
+html.dark .border-slate-800\/80,
+html.dark .border-slate-700,
+html.dark .border-white\/10,
+html.dark .border-white\/\[0\.08\] {
+  border-color: #272e33 !important;
 }
 
 .bg-blue-600,
 .bg-indigo-600,
 .from-blue-600,
 .to-indigo-600 {
-  --tw-gradient-stops: #115e59, #115e59 !important;
+  --tw-gradient-stops: #134e5e, #134e5e !important;
 }
 
 .bg-blue-600,
 .bg-indigo-600,
 .bg-gradient-to-r.from-blue-600 {
-  background-color: #115e59 !important;
+  background-color: #134e5e !important;
   background-image: none !important;
-  color: #fbfdfc !important;
+  color: #fcfbf8 !important;
 }
 
 .bg-blue-600 .text-white,
@@ -166,7 +212,7 @@ html:not(.dark) .border-white\/\[0\.08\] {
 .bg-gradient-to-r.from-blue-600 .text-white,
 .bg-rose-500,
 .bg-rose-600 {
-  color: #fbfdfc !important;
+  color: #fcfbf8 !important;
 }
 
 .bg-rose-500,
@@ -177,18 +223,24 @@ html:not(.dark) .border-white\/\[0\.08\] {
 .text-blue-400,
 .text-cyan-400,
 .text-sky-400 {
-  color: #115e59 !important;
+  color: #134e5e !important;
+}
+
+html.dark .text-blue-400,
+html.dark .text-cyan-400,
+html.dark .text-sky-400 {
+  color: #4fa3b5 !important;
 }
 
 .drainsense-landmark-label {
-  background-color: #fbfdfc !important;
-  color: #12262a !important;
-  border: 1px solid #d5e2e0 !important;
-  border-radius: 12px !important;
+  background-color: #fcfbf8 !important;
+  color: #181c1e !important;
+  border: 1px solid #dfdad0 !important;
+  border-radius: 10px !important;
   font-size: 11px !important;
   font-weight: 600 !important;
   padding: 3px 8px !important;
-  box-shadow: 0 8px 20px rgba(18, 38, 42, 0.08) !important;
+  box-shadow: 0 8px 20px rgba(24, 28, 30, 0.08) !important;
   white-space: nowrap !important;
 }
 
