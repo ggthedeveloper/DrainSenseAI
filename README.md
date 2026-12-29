@@ -12,7 +12,7 @@ Both the landing page and command console share the **Limestone & Deep Estuary S
 
 ![DrainSenseAI Editorial Landing Page](docs/screenshots/landing-light.png)
 
-![DrainSenseAI Command Console](docs/screenshots/dashboard-hero.png)
+
 
 ---
 
