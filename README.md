@@ -6,9 +6,6 @@ DrainSenseAI is a physics-informed machine learning and operational dispatch sys
 
 Unlike pure statistical models that treat cities as flat planes, DrainSenseAI embeds deterministic hydrological principles (USDA Soil Conservation Service Curve Number runoff partitioning, multi-scale Topographic Position Index calculations, and Manning kinematic flow routing) into a calibrated ensemble machine learning architecture. This yields high-precision flood predictions with less than 0.5% false alarm rates on holdout events and produces automated incident action memorandums aligned with National Disaster Management Authority (NDMA) standards.
 
-## Interface & Screenshots
-
-Both the landing page and command console share the **Limestone & Deep Estuary Slate** design system (`Light` and `Dark` mode via `next-themes`), featuring real Vijayawada catchment photography (`Prakasam Barrage`) and verified `v2.0` holdout metrics.
 
 ![DrainSenseAI Editorial Landing Page](docs/screenshots/landing-light.png)
 
