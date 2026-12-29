@@ -6,7 +6,13 @@ DrainSenseAI is a physics-informed machine learning and operational dispatch sys
 
 Unlike pure statistical models that treat cities as flat planes, DrainSenseAI embeds deterministic hydrological principles (USDA Soil Conservation Service Curve Number runoff partitioning, multi-scale Topographic Position Index calculations, and Manning kinematic flow routing) into a calibrated ensemble machine learning architecture. This yields high-precision flood predictions with less than 0.5% false alarm rates on holdout events and produces automated incident action memorandums aligned with National Disaster Management Authority (NDMA) standards.
 
-![DrainSenseAI Dashboard](docs/screenshots/dashboard-hero.png)
+## Interface & Screenshots
+
+Both the landing page and command console support **Light & Dark Mode** (`Estuary Daylight` and `Abyssal Dark` palettes).
+
+![DrainSenseAI Landing Page (Dark Mode)](docs/screenshots/landing-dark.png)
+
+![DrainSenseAI Command Console](docs/screenshots/dashboard-hero.png)
 
 ---
 
@@ -234,28 +240,38 @@ DrainSenseAI/
 │   │   └── main.py                 # FastAPI application initialization and middleware
 │   └── requirements.txt
 ├── frontend/
-│   ├── app/                        # Next.js 14 App Router pages
-│   ├── components/                 # React components (Map, Leaflet Canvas Grid, Alert Bar)
+│   ├── app/                        # Next.js 14 App Router pages & globals.css (Light + Dark tokens)
+│   ├── components/                 # LandingPage, ThemeToggle, RiskMap, Analytics, Alerts & Dispatch UI
+│   ├── lib/                        # API client, i18n, and utility helpers
 │   ├── public/                     # Static assets and GeoJSON boundaries
 │   ├── package.json
 │   └── tailwind.config.ts
-├── ml_engine/
-│   ├── src/
-│   │   ├── data_cleaner.py         # Topographic dropout correction and sensor normalization
-│   │   ├── feature_pipeline.py     # Physics-informed spatial and hydrological engineering
-│   │   ├── train.py                # Model training, Platt calibration, and evaluation
-│   │   └── predictor.py            # Low-latency batch and point inference engine
-│   └── models/
-│       ├── flood_model_calibrated.joblib # Production Platt-calibrated XGBoost classifier
-│       ├── failure_mode_rf.joblib        # Tier 3 multi-class root-cause model
-│       └── scaler.joblib                 # Robust feature scaler
+├── ml/
+│   └── src/                        # Hydrology, preprocessing, features, training, explainability & inference
+├── models/
+│   ├── drainsense_v2_xgb_calibrated.joblib      # Production Platt-calibrated XGBoost classifier
+│   ├── drainsense_v2_multiclass_attribution.joblib # Tier 3 multi-class root-cause model
+│   ├── kmeans_surface_archetypes.joblib         # Tier 1 K-Means (K=4) surface clustering
+│   ├── production_scaler.joblib                 # Feature scaler
+│   └── drainsense_v2_metadata.json              # Verified metrics, feature importances & thresholds
 ├── data/
-│   ├── raw/                        # Copernicus DEM rasters and CWC station records
-│   └── processed/                  # Cleaned 1,100-cell GeoJSON grid and telemetry tables
+│   ├── processed/                  # 1,100-cell 250 m GeoJSON grid, training matrix & event telemetry
+│   └── *.csv                       # CWC rainfall/river telemetry, terrain & catchment datasets
+├── data_pipeline/                  # Ingestion source configuration (sources.yaml)
+├── scripts/                        # Dataset preparation, model training, evaluation & chart scripts
+├── src/terrain_processing/         # Copernicus DEM & terrain feature extraction pipeline
+├── docs/
+│   ├── research/                   # Research plan, dataset documentation & source catalog PDF
+│   ├── screenshots/                # Application UI screenshots (landing-dark.png, dashboard-hero.png)
+│   └── *.md                        # API, architecture, methodology & formula guides
+├── reports/                        # Audit reports, CSV inventories & evaluation figures
+├── notebooks/                      # Exploratory & training Jupyter notebooks
 ├── tests/
 │   ├── test_backend.py             # API endpoint integration and operational tests
 │   └── test_ml_pipeline.py         # Hydrology formula validation and ML regression tests
-├── reports/                        # Technical documentation and academic figures
+├── docker/                         # Backend and frontend Dockerfiles
+├── docker-compose.yml              # Containerized multi-service orchestration
+├── run.py / run.sh / run.bat       # One-command full-stack launchers
 └── README.md
 ```
 
@@ -324,7 +340,7 @@ If you prefer running services in separate terminal windows for dedicated debugg
 #### Step A: Backend Setup
 ```bash
 # Clone the repository
-git clone https://github.com/aniket-mahto/DrainSenseAI.git
+git clone https://github.com/ggthedeveloper/DrainSenseAI.git
 cd DrainSenseAI
 
 # Create and activate Python virtual environment
@@ -378,7 +394,7 @@ All 30 tests will execute and pass in approximately 7 seconds.
 - **Machine Learning:** XGBoost, scikit-learn, joblib
 - **Hydrological Modeling:** Custom vectorized NumPy implementation of USDA SCS-CN and D8 Manning kinematic wave
 - **Backend Framework:** FastAPI, Pydantic v2, Uvicorn
-- **Frontend Framework:** Next.js 14 (App Router), React 18, Tailwind CSS, Leaflet with HTML5 Canvas renderer
+- **Frontend Framework:** Next.js 14 (App Router), React 18, Tailwind CSS (`next-themes` Light/Dark mode), Leaflet with HTML5 Canvas renderer
 - **Spatial Processing:** GeoPandas, Shapely, Rasterio
 
 ---
