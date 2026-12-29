@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Noto_Sans_Devanagari, Noto_Sans_Telugu } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "@/components/ThemeToggle";
 import "./globals.css";
 
 const devanagari = Noto_Sans_Devanagari({
@@ -32,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${devanagari.variable} ${telugu.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable} ${devanagari.variable} ${telugu.variable}`}>
       <Script id="ignore-wallet-extension" strategy="beforeInteractive">{`
         (function () {
           function isWalletInject(event) {
@@ -53,9 +54,11 @@ export default function RootLayout({
           }, true);
         })();
       `}</Script>
-      <body className="bg-[#F3F7F6] text-[#12262A] antialiased">
-        {children}
-        <Toaster position="top-right" />
+      <body className="bg-[#F3F7F6] text-[#12262A] antialiased dark:bg-[#091316] dark:text-[#E6F1EF]">
+        <ThemeProvider>
+          {children}
+          <Toaster position="top-right" />
+        </ThemeProvider>
       </body>
     </html>
   );

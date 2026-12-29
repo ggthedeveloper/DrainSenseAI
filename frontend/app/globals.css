@@ -34,12 +34,39 @@
     --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   }
 
+  .dark {
+    --background: 194 42% 6%;
+    --foreground: 170 30% 92%;
+    --card: 193 39% 10%;
+    --card-foreground: 170 30% 92%;
+    --popover: 193 39% 10%;
+    --popover-foreground: 170 30% 92%;
+    --primary: 173 67% 45%;
+    --primary-foreground: 194 42% 7%;
+    --secondary: 192 31% 14%;
+    --secondary-foreground: 170 30% 90%;
+    --muted: 192 28% 14%;
+    --muted-foreground: 172 16% 64%;
+    --accent: 192 31% 15%;
+    --accent-foreground: 170 30% 92%;
+    --destructive: 4 72% 48%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 191 32% 17%;
+    --input: 191 32% 17%;
+    --ring: 173 67% 45%;
+  }
+
   * {
     @apply border-border;
   }
 
   html {
     color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
@@ -47,6 +74,11 @@
     color: #12262a;
     font-family: var(--font-sans);
     min-height: 100dvh;
+  }
+
+  html.dark body {
+    background: #091316;
+    color: #e6f1ef;
   }
 
   button,
@@ -71,46 +103,46 @@
   }
 }
 
-/* Existing screens still use dark slate utilities. Map them onto Estuary daylight. */
-.bg-slate-950,
-.bg-slate-900,
-.bg-slate-900\/95,
-.bg-slate-900\/90,
-.bg-slate-900\/80,
-.bg-slate-900\/70,
-.bg-slate-900\/60,
-.bg-slate-900\/50,
-.bg-slate-950\/90,
-.bg-slate-950\/80,
-.bg-slate-950\/70,
-.bg-slate-950\/60,
-.bg-\[\#070E1B\],
-.bg-\[\#070d18\],
-.bg-\[\#070b14\],
-.bg-\[\#090d16\],
-.bg-\[\#050A14\],
-.bg-\[\#0B1220\],
-.bg-\[\#0B1220\]\/90 {
+/* Existing screens still use dark slate utilities. Map them onto Estuary daylight in light mode. */
+html:not(.dark) .bg-slate-950,
+html:not(.dark) .bg-slate-900,
+html:not(.dark) .bg-slate-900\/95,
+html:not(.dark) .bg-slate-900\/90,
+html:not(.dark) .bg-slate-900\/80,
+html:not(.dark) .bg-slate-900\/70,
+html:not(.dark) .bg-slate-900\/60,
+html:not(.dark) .bg-slate-900\/50,
+html:not(.dark) .bg-slate-950\/90,
+html:not(.dark) .bg-slate-950\/80,
+html:not(.dark) .bg-slate-950\/70,
+html:not(.dark) .bg-slate-950\/60,
+html:not(.dark) .bg-\[\#070E1B\],
+html:not(.dark) .bg-\[\#070d18\],
+html:not(.dark) .bg-\[\#070b14\],
+html:not(.dark) .bg-\[\#090d16\],
+html:not(.dark) .bg-\[\#050A14\],
+html:not(.dark) .bg-\[\#0B1220\],
+html:not(.dark) .bg-\[\#0B1220\]\/90 {
   background-color: #fbfdfc !important;
   color: #12262a;
 }
 
-.text-slate-100,
-.text-slate-200,
-.text-slate-300 {
+html:not(.dark) .text-slate-100,
+html:not(.dark) .text-slate-200,
+html:not(.dark) .text-slate-300 {
   color: #12262a !important;
 }
 
-.text-slate-400,
-.text-slate-500 {
+html:not(.dark) .text-slate-400,
+html:not(.dark) .text-slate-500 {
   color: #4c5e62 !important;
 }
 
-.border-slate-800,
-.border-slate-800\/80,
-.border-slate-700,
-.border-white\/10,
-.border-white\/\[0\.08\] {
+html:not(.dark) .border-slate-800,
+html:not(.dark) .border-slate-800\/80,
+html:not(.dark) .border-slate-700,
+html:not(.dark) .border-white\/10,
+html:not(.dark) .border-white\/\[0\.08\] {
   border-color: #d5e2e0 !important;
 }
 
